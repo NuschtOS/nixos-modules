@@ -16,7 +16,10 @@ let
 
   # TODO: upstream, this probably requires a new entry in passthru (passthru.libName ?) to pick if the object name doesn't match the plugin name or there are multiple
   # https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/services/databases/postgresql.nix#L81
-  getExtensionName = ext: {
+  getExtensionName = name: let
+    # some modules like immich load "vchord.so"
+    ext = lib.removeSuffix ".so" name;
+  in {
     pgvector = "vector";
     postgis = "postgis-3";
     vectorchord = "vchord";
@@ -230,7 +233,7 @@ in
         '' + ''
           install -d -m 0700 -o postgres -g postgres "${newData}"
           cd "${newData}"
-          sudo -u postgres "${newBin}/initdb" -D "${newData}"
+          sudo -u postgres "${newBin}/initdb" -D "${newData}" -c shared_preload_libraries=${cfg.settings.shared_preload_libraries}
 
           sudo -u postgres "${newBin}/pg_upgrade" \
             --old-datadir "${oldData}" --new-datadir "${newData}" \
@@ -247,10 +250,10 @@ in
             Now set this NixOS option and deploy:
               services.postgresql.package = pkgs.postgresql_${newMajorVersion}
 
-            When the postgres os up and running execute those commands:
+            When the postgres is up and running execute those commands:
             sudo -u postgres vacuumdb --all --analyze-in-stages --missing-stats-only
             sudo -u postgres vacuumdb --all --analyze-only
-            sudo -u postgres psql -f /var/lib/postgresql/18/update_extensions.sql
+            sudo -u postgres psql -f /var/lib/postgresql/${newMajorVersion}/update_extensions.sql
 
 
             Once you checked that everything works, you can delete the old cluster with:
@@ -270,7 +273,7 @@ in
         };
         settings.shared_preload_libraries = lib.mkMerge [
           (lib.mkIf cfg.configurePgStatStatements [ "pg_stat_statements" ])
-          (lib.mkIf (cfg.preloadAllInstalledExtensions && cfgInstalledExtensions != []) (map getExtensionName cfgInstalledExtensions))
+          (lib.mkIf (cfg.preloadAllInstalledExtensions && cfgInstalledExtensions != []) (lib.uniqueStrings (map getExtensionName cfgInstalledExtensions)))
         ];
         upgrade.stopServices = with config.services; lib.mkMerge [
           (lib.mkIf (atuin.enable && atuin.database.createLocally) [ "atuin" ])
