@@ -16,7 +16,10 @@ let
 
   # TODO: upstream, this probably requires a new entry in passthru (passthru.libName ?) to pick if the object name doesn't match the plugin name or there are multiple
   # https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/services/databases/postgresql.nix#L81
-  getExtensionName = ext: {
+  getExtensionName = name: let
+    # some modules like immich load "vchord.so"
+    ext = lib.removeSuffix ".so" name;
+  in {
     pgvector = "vector";
     postgis = "postgis-3";
     vectorchord = "vchord";
@@ -270,7 +273,7 @@ in
         };
         settings.shared_preload_libraries = lib.mkMerge [
           (lib.mkIf cfg.configurePgStatStatements [ "pg_stat_statements" ])
-          (lib.mkIf (cfg.preloadAllInstalledExtensions && cfgInstalledExtensions != []) (map getExtensionName cfgInstalledExtensions))
+          (lib.mkIf (cfg.preloadAllInstalledExtensions && cfgInstalledExtensions != []) (lib.uniqueStrings (map getExtensionName cfgInstalledExtensions)))
         ];
         upgrade.stopServices = with config.services; lib.mkMerge [
           (lib.mkIf (atuin.enable && atuin.database.createLocally) [ "atuin" ])
