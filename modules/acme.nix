@@ -1,4 +1,4 @@
-{ config, lib, libS, ... }:
+{ config, lib, libS, options, ... }:
 
 let
   cfg = config.security.acme;
@@ -23,6 +23,8 @@ in
     security.acme.defaults = {
       keyType = lib.mkIf cfg.recommendedDefaults "ec384";
       server = lib.mkIf cfg.staging "https://acme-staging-v02.api.letsencrypt.org/directory";
+    } // lib.optionalAttrs (options.security.acme.defaults?accountKeyType) {
+      accountKeyType = lib.mkIf cfg.recommendedDefaults "ec384";
     };
   };
 }
