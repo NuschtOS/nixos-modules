@@ -233,7 +233,7 @@ in
         '' + ''
           install -d -m 0700 -o postgres -g postgres "${newData}"
           cd "${newData}"
-          sudo -u postgres "${newBin}/initdb" -D "${newData}" -c shared_preload_libraries=${cfg.settings.shared_preload_libraries}
+          sudo -u postgres "${newBin}/initdb" -D "${newData}" ${let inherit (cfg.settings) shared_preload_libraries; in lib.optionalString (shared_preload_libraries != null) "-c shared_preload_libraries=${shared_preload_libraries}"}
 
           sudo -u postgres "${newBin}/pg_upgrade" \
             --old-datadir "${oldData}" --new-datadir "${newData}" \

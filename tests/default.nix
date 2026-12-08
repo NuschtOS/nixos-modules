@@ -158,6 +158,15 @@ in toplevel // {
     };
   };
 
+  postgresql-plain-upgrade = mkTest {
+    module = {
+      services.postgresql = {
+        enable = true;
+        upgrade.enable = true;
+      };
+    };
+  };
+
   postgresql-load-extensions = mkTest {
     module = {
       services.postgresql = {
