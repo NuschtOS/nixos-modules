@@ -16,7 +16,7 @@ in
     hardware = {
       graphics.enable = true;
       nvidia = {
-        modesetting.enable = true;
+        modesetting.enable = lib.mkIf config.services.graphical-desktop.enable true;
         # option defaults to true and only useful on graphical systems
         nvidiaSettings = config.services.graphical-desktop.enable;
         open = true;
