@@ -37,13 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v36
+      - uses: NixOS/nix-installer-action@v1
 
-      - uses: nix-community/cache-nix-action@v7
+      - uses: Mic92/hestia@v3
         with:
-          primary-key: nix-${{ runner.os }}-${{ matrix.targets.branch }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ matrix.targets.branch }}-
+          upstream-cache-filter: true
 
       - name: eval plain config with flake.lock
         if: matrix.targets.repo == 'NuschtOS/nuschtpkgs' && matrix.targets.branch == 'nixos-unstable'
