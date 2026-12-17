@@ -198,7 +198,6 @@ in
           in
           lib.mkIf (cfg.recommendedDefaults || cfg.default404Server.enable || cfg.configureQuic) {
             "_" = {
-              kTLS = lib.mkIf cfg.recommendedDefaults true;
               reuseport = lib.mkIf (cfg.recommendedDefaults || cfg.configureQuic) true;
 
               default = lib.mkIf cfg.default404Server.enable true;
